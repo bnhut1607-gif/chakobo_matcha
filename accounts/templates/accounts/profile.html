@@ -1,0 +1,69 @@
+{% extends 'main/base.html' %}
+{% block title %}Tài khoản – Cha Kobo{% endblock %}
+
+{% block content %}
+<section class="auth-section section-pad">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="auth-card">
+
+          <div class="auth-header">
+            <span class="section-label">
+              {% if profile.is_admin %}👑 Quản trị viên
+              {% elif profile.is_staff_member %}🌿 Nhân viên
+              {% else %}🍵 Khách hàng{% endif %}
+            </span>
+            <h2 class="section-title">{{ user.username }}</h2>
+          </div>
+
+          {% if messages %}
+            {% for msg in messages %}
+              <div class="auth-alert auth-alert-{{ msg.tags }}">{{ msg }}</div>
+            {% endfor %}
+          {% endif %}
+
+          <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="auth-field">
+              <label>Email</label>
+              <input type="email" name="email" value="{{ user.email }}">
+            </div>
+            <div class="auth-field">
+              <label>Số điện thoại</label>
+              <input type="text" name="phone" value="{{ profile.phone }}" placeholder="0901234567">
+            </div>
+            <div class="auth-field">
+              <label>Địa chỉ</label>
+              <textarea name="address" rows="2" placeholder="Địa chỉ giao hàng">{{ profile.address }}</textarea>
+            </div>
+            <div class="auth-field">
+              <label>Ảnh đại diện</label>
+              <input type="file" name="avatar" accept="image/*">
+              {% if profile.avatar %}
+                <img src="{{ profile.avatar.url }}" style="width:60px;height:60px;object-fit:cover;border-radius:50%;margin-top:8px;">
+              {% endif %}
+            </div>
+
+            <button type="submit" class="btn-matcha w-100">Lưu thay đổi</button>
+          </form>
+
+          <div style="margin-top:16px;text-align:center;">
+            <a href="{% url 'cart:order_history' %}" class="btn-outline-matcha">
+              <i class="fas fa-receipt me-2"></i>Xem đơn hàng của tôi
+            </a>
+          </div>
+
+          {% if profile.is_admin %}
+          <div style="margin-top:20px;text-align:center;">
+            <a href="/admin/" class="btn-outline-matcha">Vào trang Admin Django</a>
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

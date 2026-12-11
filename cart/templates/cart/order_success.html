@@ -1,0 +1,63 @@
+{% extends 'main/base.html' %}
+{% load vnd_filters %}
+{% block title %}Đặt hàng thành công – Cha Kobo{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Đặt hàng thành công!</h1>
+    <div class="breadcrumb-ck"><a href="/">Trang chủ</a><span>/</span>Xác nhận đơn hàng</div>
+  </div>
+</section>
+
+<section class="section-pad" style="background:var(--cream)">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-7">
+        <div class="cart-box text-center p-5">
+          <div class="success-icon mb-4"><i class="fas fa-check-circle"></i></div>
+          <h3 style="color:var(--green-dark)">Cảm ơn {{ order.customer_name }}!</h3>
+          <p class="text-muted mb-4">Đơn hàng <strong>#{{ order.pk }}</strong> của bạn đã được tiếp nhận. Chúng tôi sẽ liên hệ qua <strong>{{ order.customer_phone }}</strong> để xác nhận.</p>
+
+          <div class="order-info-card mb-4">
+            <div class="row g-0">
+              <div class="col-6 order-info-item">
+                <p class="order-info-label">Mã đơn hàng</p>
+                <p class="order-info-val">#{{ order.pk }}</p>
+              </div>
+              <div class="col-6 order-info-item">
+                <p class="order-info-label">Trạng thái</p>
+                <p class="order-info-val"><span class="status-badge">{{ order.get_status_display }}</span></p>
+              </div>
+              <div class="col-6 order-info-item">
+                <p class="order-info-label">Tổng tiền</p>
+                <p class="order-info-val text-success fw-bold">{{ order.total_price|vnd }} ₫</p>
+              </div>
+              <div class="col-6 order-info-item">
+                <p class="order-info-label">Ngày đặt</p>
+                <p class="order-info-val">{{ order.created_at|date:"d/m/Y H:i" }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Items -->
+          <div class="text-start mb-4">
+            <h6 class="fw-semibold mb-3">Chi tiết đơn hàng:</h6>
+            {% for item in order.items.all %}
+            <div class="d-flex justify-content-between py-2" style="border-bottom:1px solid var(--cream-dark)">
+              <span class="text-muted">{{ item.name }} × {{ item.quantity }}</span>
+              <span class="fw-semibold">{{ item.subtotal|vnd }} ₫</span>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a href="/" class="btn-matcha"><i class="fas fa-home me-2"></i>Về trang chủ</a>
+            <a href="/products/" class="btn-outline-matcha">Tiếp tục mua sắm</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

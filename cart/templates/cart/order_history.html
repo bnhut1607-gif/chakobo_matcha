@@ -1,0 +1,60 @@
+{% extends 'main/base.html' %}
+{% load vnd_filters %}
+{% block title %}Đơn hàng của tôi – Cha Kobo{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Đơn hàng của tôi</h1>
+    <p>Theo dõi và xem lại các đơn hàng đã đặt</p>
+    <div class="breadcrumb-ck"><a href="/">Trang chủ</a><span>/</span>Đơn hàng của tôi</div>
+  </div>
+</section>
+
+<section class="section-pad" style="background:var(--cream)">
+  <div class="container">
+    {% if orders %}
+    <div class="cart-box">
+      <div class="cart-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Tất cả đơn hàng ({{ orders|length }})</h5>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 order-history-table">
+          <thead>
+            <tr>
+              <th>Mã đơn</th>
+              <th>Ngày đặt</th>
+              <th>Sản phẩm</th>
+              <th>Tổng tiền</th>
+              <th>Trạng thái</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            <tr>
+              <td class="fw-semibold" style="color:var(--green-dark)">#{{ order.pk }}</td>
+              <td>{{ order.created_at|date:"d/m/Y H:i" }}</td>
+              <td>{{ order.items.count }} món</td>
+              <td class="fw-semibold text-success">{{ order.total_price|vnd }} ₫</td>
+              <td><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+              <td class="text-end">
+                <a href="{% url 'cart:order_detail' order.pk %}" class="btn-outline-matcha btn-sm-ck">Xem chi tiết</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="cart-box text-center p-5">
+      <div class="success-icon mb-3" style="color:var(--green-light)"><i class="fas fa-receipt"></i></div>
+      <h5 style="color:var(--green-dark)">Bạn chưa có đơn hàng nào</h5>
+      <p class="text-muted mb-4">Hãy khám phá menu và sản phẩm của Cha Kobo!</p>
+      <a href="{% url 'menu:index' %}" class="btn-matcha">Xem menu ngay</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

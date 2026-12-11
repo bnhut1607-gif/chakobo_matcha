@@ -1,0 +1,96 @@
+{% extends 'main/base.html' %}
+{% block title %}Về chúng tôi – Cha Kobo{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Về Cha Kobo</h1>
+    <p>Câu chuyện thương hiệu và tình yêu với matcha</p>
+    <div class="breadcrumb-ck"><a href="/">Trang chủ</a><span>/</span>Về chúng tôi</div>
+  </div>
+</section>
+
+{% if about or story or core_values %}
+<section class="story-section section-pad" style="background:var(--cream)">
+  <div class="container">
+
+    {% if about %}
+    <div class="row align-items-center gy-5 {% if story %}pb-5 mb-5{% endif %}" {% if story %}style="border-bottom:1px solid var(--cream-dark)"{% endif %}>
+      <div class="col-lg-6">
+        {% if about.image_1 and about.image_1.name %}<img src="{{ about.image_1.url }}" class="img-fluid rounded-3 shadow" alt="About"/>{% endif %}
+      </div>
+      <div class="col-lg-6 ps-lg-5">
+        <p class="section-label">Về chúng tôi</p>
+        <h2 class="section-title">{{ about.title }}</h2>
+        <div class="section-divider left"></div>
+        <p class="text-muted mb-3" style="line-height:1.8">{{ about.desc_1 }}</p>
+        <p class="text-muted mb-3" style="line-height:1.8">{{ about.desc_2 }}</p>
+        <p class="text-muted" style="line-height:1.8">{{ about.desc_3 }}</p>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if story %}
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-5">
+        <div class="story-img-wrap">
+          {% if story.image %}<img src="{{ story.image.url }}" alt="{{ story.title }}"/>
+          {% else %}<div class="no-img-placeholder" style="height:420px;border-radius:12px"><i class="fas fa-leaf"></i></div>{% endif %}
+          <div class="story-badge">
+            <span class="num">{{ story.badge_number }}</span>
+            <span class="lbl">{{ story.badge_label }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7 ps-lg-5">
+        <p class="section-label">{{ story.label }}</p>
+        <h2 class="section-title">{{ story.title }}</h2>
+        <div class="section-divider left"></div>
+        <p class="text-muted mb-4" style="line-height:1.8">{{ story.intro_text }}</p>
+        {% for point in story.points.all %}
+        <div class="story-point">
+          <div class="story-point-icon"><i class="fas fa-{{ point.icon }}"></i></div>
+          <p class="story-point-text mb-0">{{ point.content }}</p>
+        </div>
+        {% endfor %}
+        <blockquote class="closing-quote">{{ story.closing_quote }}</blockquote>
+        <div class="mt-4">
+          <p class="fw-semibold mb-0" style="color:var(--green-dark)">{{ story.brand_name }}</p>
+          <p class="text-muted" style="font-size:.85rem">{{ story.brand_tagline }}</p>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if core_values %}
+    <div class="text-center mb-5 {% if story or about %}mt-5 pt-5{% endif %}" {% if story or about %}style="border-top:1px solid var(--cream-dark)"{% endif %}>
+      <p class="section-label">Triết lý</p>
+      <h2 class="section-title">Giá trị cốt lõi</h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="row g-4">
+      {% for v in core_values %}
+      <div class="col-lg-4 col-md-6">
+        <div class="value-card p-4 text-center">
+          <div class="mb-3" style="font-size:2rem;color:var(--gold)"><i class="fas fa-{{ v.icon }}"></i></div>
+          <h5 class="value-card-name">{{ v.title }}</h5>
+          <p class="value-card-desc">{{ v.description }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endif %}
+
+<section class="cta-banner">
+  <div class="container">
+    <h2>Muốn biết thêm về chúng tôi?</h2>
+    <p>Hãy ghé thăm hoặc liên hệ để trải nghiệm không gian matcha đặc biệt</p>
+    <a href="/contact/" class="btn-matcha">Liên hệ ngay</a>
+  </div>
+</section>
+
+{% endblock %}

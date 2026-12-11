@@ -1,0 +1,28 @@
+{% extends 'main/base.html' %}
+{% block title %}{{ item.title }} – Cha Kobo{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <h1>{{ item.title }}</h1>
+    <div class="breadcrumb-ck"><a href="/">Trang chủ</a><span>/</span><a href="/news/">Tin tức</a><span>/</span>{{ item.title|truncatechars:30 }}</div>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <p class="text-muted small mb-4"><span class="news-category-tag">{{ item.category.title }}</span> &nbsp;•&nbsp; {{ item.created_at|date:"d/m/Y" }}</p>
+        {% if item.image_1 %}<img src="{{ item.image_1.url }}" class="img-fluid rounded-3 mb-4 w-100" alt="{{ item.title }}" style="max-height:480px;object-fit:cover"/>{% endif %}
+        <div style="line-height:1.9;font-size:1rem;color:#444">{{ item.content_1|linebreaks }}</div>
+        {% if item.image_2 %}<img src="{{ item.image_2.url }}" class="img-fluid rounded-3 my-4 w-100" alt="" style="max-height:400px;object-fit:cover"/>{% endif %}
+        {% if item.content_2 %}<div style="line-height:1.9;font-size:1rem;color:#444">{{ item.content_2|linebreaks }}</div>{% endif %}
+        <div class="mt-5">
+          <a href="{% url 'news:index' %}" class="btn-matcha"><i class="fas fa-arrow-left me-2"></i>Quay lại tin tức</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

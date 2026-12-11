@@ -1,0 +1,26 @@
+{% extends 'main/base.html' %}
+{% block title %}{% if policy %}{{ policy.title }}{% else %}Chính sách{% endif %} – Cha Kobo{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <h1>{% if policy %}{{ policy.title }}{% else %}Chính sách{% endif %}</h1>
+    <div class="breadcrumb-ck"><a href="/">Trang chủ</a><span>/</span>Chính sách</div>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        {% if policy %}
+        <div style="line-height:1.9;color:#444">{{ policy.content|linebreaks }}</div>
+        <p class="text-muted small mt-4">Cập nhật lần cuối: {{ policy.updated_at|date:"d/m/Y" }}</p>
+        {% else %}
+        <p class="text-muted text-center py-5">Nội dung đang cập nhật...</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

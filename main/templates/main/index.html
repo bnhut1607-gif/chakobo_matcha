@@ -1,0 +1,237 @@
+{% extends 'main/base.html' %}
+{% load vnd_filters %}
+{% load static %}
+{% block title %}Cha Kobo – Premium Matcha & Concept Space{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero-section">
+  {% if slides %}
+    {% for slide in slides %}
+    <div class="hero-slide">
+      <img src="{{ slide.image.url }}" alt="{{ slide.title }}"/>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="container">
+          <span class="hero-badge">Premium Matcha</span>
+          <h1 class="hero-title">{{ slide.title }}</h1>
+          <p class="hero-subtitle">{{ slide.subtitle }}</p>
+          <div>
+            {% if slide.button_text %}
+            <a href="{{ slide.button_link }}" class="btn-matcha">{{ slide.button_text }}</a>
+            {% endif %}
+            <a href="{% url 'menu:index' %}" class="btn-outline-matcha">Xem menu</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+    <button class="hero-arrow hero-prev">
+      <span>&#10094;</span>
+    </button>
+
+    <button class="hero-arrow hero-next">
+      <span>&#10095;</span>
+    </button>
+  {% else %}
+  <div class="hero-slide active" style="background: linear-gradient(135deg,#1a2e1a,#2d5a27);">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="container">
+        <span class="hero-badge">Premium Matcha</span>
+        <h1 class="hero-title">Chạm đến<br/>tinh hoa matcha</h1>
+        <p class="hero-subtitle">Không gian thưởng trà cao cấp mang hồn Nhật Bản giữa lòng Việt Nam.</p>
+        <div>
+          <a href="{% url 'menu:index' %}" class="btn-matcha">Khám phá menu</a>
+          <a href="{% url 'about:about' %}" class="btn-outline-matcha">Về chúng tôi</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+  <div class="hero-indicators">
+    {% for slide in slides %}<button class="hero-dot" data-index="{{ forloop.counter0 }}"></button>{% endfor %}
+  </div>
+</section>
+
+<!-- ABOUT + BRAND STORY -->
+{% if about or story %}
+<section class="about-preview section-pad">
+  <div class="container">
+
+    {% if about %}
+    <div class="row align-items-center gy-5 {% if story %}pb-5 mb-5{% endif %}" {% if story %}style="border-bottom:1px solid var(--cream-dark)"{% endif %}>
+      <div class="col-lg-6">
+        <div class="about-img-grid">
+          {% if about.image_1 and about.image_1.name %}
+          <div class="about-img-main"><img src="{{ about.image_1.url }}" alt="Cha Kobo"/></div>
+          {% else %}
+          <div class="about-img-main no-img-placeholder"><i class="fas fa-store"></i></div>
+          {% endif %}
+          {% if about.image_2 and about.image_2.name %}
+          <div class="about-img-sub"><img src="{{ about.image_2.url }}" alt="Không gian"/></div>
+          {% else %}
+          <div class="about-img-sub no-img-placeholder"><i class="fas fa-mug-hot"></i></div>
+          {% endif %}
+          {% if about.image_3 and about.image_3.name %}
+          <div class="about-img-sub"><img src="{{ about.image_3.url }}" alt="Trà matcha"/></div>
+          {% else %}
+          <div class="about-img-sub no-img-placeholder"><i class="fas fa-leaf"></i></div>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-6 ps-lg-5">
+        <p class="section-label">Về Cha Kobo</p>
+        <h2 class="section-title">{{ about.title }}</h2>
+        <div class="section-divider left"></div>
+        <p class="text-muted mb-3" style="line-height:1.8">{{ about.desc_1 }}</p>
+        <p class="text-muted mb-4" style="line-height:1.8">{{ about.desc_2 }}</p>
+        <div class="row g-3 mb-4">
+          <div class="col-4">
+            <div class="about-stat">
+              <div class="number" data-count="5" data-suffix="+">0+</div>
+              <div class="label">Năm kinh nghiệm</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="about-stat">
+              <div class="number" data-count="50" data-suffix="+">0+</div>
+              <div class="label">Loại matcha</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="about-stat">
+              <div class="number" data-count="10000" data-suffix="+">0+</div>
+              <div class="label">Khách hàng</div>
+            </div>
+          </div>
+        </div>
+        <a href="{% url 'about:about' %}" class="btn-matcha">Tìm hiểu thêm</a>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if story %}
+    <div class="row align-items-center gy-5 {% if about %}mt-5 pt-5{% endif %}">
+      <div class="col-lg-5">
+        <div class="story-img-wrap">
+          {% if story.image %}<img src="{{ story.image.url }}" alt="{{ story.title }}"/>
+          {% else %}<div class="no-img-placeholder" style="height:420px;border-radius:12px"><i class="fas fa-leaf"></i></div>{% endif %}
+          <div class="story-badge">
+            <span class="num">{{ story.badge_number }}</span>
+            <span class="lbl">{{ story.badge_label }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7 ps-lg-5">
+        <p class="section-label">{{ story.label }}</p>
+        <h2 class="section-title">{{ story.title }}</h2>
+        <div class="section-divider left"></div>
+        <p class="text-muted mb-4" style="line-height:1.8">{{ story.intro_text }}</p>
+        {% for point in story.points.all %}
+        <div class="story-point">
+          <div class="story-point-icon"><i class="fas fa-{{ point.icon }}"></i></div>
+          <p class="story-point-text mb-0">{{ point.content }}</p>
+        </div>
+        {% endfor %}
+        <blockquote class="closing-quote">{{ story.closing_quote }}</blockquote>
+        <div class="mt-4">
+          <p class="fw-semibold mb-0" style="color:var(--green-dark)">{{ story.brand_name }}</p>
+          <p class="text-muted" style="font-size:.85rem">{{ story.brand_tagline }}</p>
+        </div>
+        <a href="{% url 'about:about' %}" class="btn-matcha mt-3 d-inline-block">Đọc thêm</a>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endif %}
+
+<!-- FEATURED PRODUCTS -->
+{% if featured_products %}
+<section class="products-section section-pad">
+  <div class="container">
+    <div class="text-center mb-5">
+      <p class="section-label">Cửa hàng</p>
+      <h2 class="section-title">Sản phẩm nổi bật</h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="row g-4">
+      {% for p in featured_products %}
+      <div class="col-lg-4 col-md-6">
+        <div class="product-card">
+          {% if p.image %}
+          <img src="{{ p.image.url }}" alt="{{ p.title }}"/>
+          {% else %}
+          <div class="no-img-placeholder"><i class="fas fa-box-open"></i></div>
+          {% endif %}
+          <div class="product-card-body">
+            {% if p.is_featured %}<span class="badge-featured mb-2 d-inline-block">Nổi bật</span>{% endif %}
+            <h5 class="product-card-title">{{ p.title }}</h5>
+            <p class="product-card-desc">{{ p.description|truncatechars:90 }}</p>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="product-price">{{ p.price|vnd }} ₫</span>
+              {% if not p.available %}<span class="badge bg-secondary">Hết hàng</span>{% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-5">
+      <a href="{% url 'product:index' %}" class="btn-matcha">Xem tất cả sản phẩm</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- LATEST NEWS -->
+{% if latest_news %}
+<section class="news-section section-pad">
+  <div class="container">
+    <div class="text-center mb-5">
+      <p class="section-label">Tin tức</p>
+      <h2 class="section-title">Cập nhật mới nhất</h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="row g-4">
+      {% for n in latest_news %}
+      <div class="col-lg-4 col-md-6">
+        <a href="{% url 'news:detail' n.pk %}" class="text-decoration-none">
+          <div class="news-card">
+            {% if n.image_1 %}
+            <img src="{{ n.image_1.url }}" alt="{{ n.title }}"/>
+            {% else %}
+            <div class="no-img-placeholder"><i class="fas fa-newspaper"></i></div>
+            {% endif %}
+            <div class="news-card-body">
+              <span class="news-category-tag">{{ n.category.title }}</span>
+              <h5 class="news-card-title">{{ n.title }}</h5>
+              <p class="news-card-date"><i class="fas fa-calendar-alt me-1"></i>{{ n.created_at|date:"d/m/Y" }}</p>
+              <p class="news-card-excerpt">{{ n.content_1|truncatechars:100 }}</p>
+            </div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-5">
+      <a href="{% url 'news:index' %}" class="btn-matcha">Xem tất cả tin tức</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- CTA BANNER -->
+<section class="cta-banner">
+  <div class="container">
+    <h2>Ghé thăm Cha Kobo hôm nay</h2>
+    <p>Trải nghiệm không gian matcha cao cấp và những ly trà tinh tế nhất</p>
+    <a href="{% url 'contact:contact' %}" class="btn-matcha me-3">Đặt bàn ngay</a>
+    <a href="{% url 'menu:index' %}" class="btn-outline-matcha">Xem menu</a>
+  </div>
+</section>
+
+{% endblock %}

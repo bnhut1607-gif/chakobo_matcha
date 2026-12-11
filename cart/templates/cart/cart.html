@@ -1,0 +1,161 @@
+{% extends 'main/base.html' %}
+{% load vnd_filters %}
+{% load static %}
+{% block title %}Giỏ hàng – Cha Kobo{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Giỏ hàng</h1>
+    <p>Kiểm tra và đặt hàng của bạn</p>
+    <div class="breadcrumb-ck"><a href="/">Trang chủ</a><span>/</span>Giỏ hàng</div>
+  </div>
+</section>
+
+<section class="section-pad" style="background:var(--cream)">
+  <div class="container">
+    {% if cart_items %}
+    <div class="row g-4">
+      <!-- CART ITEMS -->
+      <div class="col-lg-8">
+        <div class="cart-box">
+          <div class="cart-header">
+            <h5 class="mb-0">Sản phẩm trong giỏ (<span id="cart-count">{{ cart_items|length }}</span> món)</h5>
+          </div>
+          <div id="cart-items-list">
+            {% for item in cart_items %}
+            <div class="cart-item" id="item-{{ item.key }}">
+              <div class="cart-item-info">
+                <div class="cart-item-icon">
+                  {% if item.type == 'menu' %}<i class="fas fa-mug-hot"></i>
+                  {% else %}<i class="fas fa-box-open"></i>{% endif %}
+                </div>
+                <div>
+                  <p class="cart-item-name">{{ item.name }}</p>
+                  <p class="cart-item-type">{% if item.type == 'menu' %}Thức uống / Đồ ăn{% else %}Sản phẩm{% endif %}</p>
+                  <p class="cart-item-price">{{ item.price|floatformat:0 }} ₫ / cái</p>
+                </div>
+              </div>
+              <div class="cart-item-actions">
+                <div class="qty-control">
+                  <button class="qty-btn" onclick="updateCart('{{ item.key }}', {{ item.quantity }} - 1)">−</button>
+                  <span class="qty-val" id="qty-{{ item.key }}">{{ item.quantity }}</span>
+                  <button class="qty-btn" onclick="updateCart('{{ item.key }}', {{ item.quantity }} + 1)">+</button>
+                </div>
+                <p class="cart-item-subtotal" id="sub-{{ item.key }}">{{ item.subtotal|vnd }} ₫</p>
+                <button class="cart-remove-btn" onclick="removeFromCart('{{ item.key }}')">
+                  <i class="fas fa-trash-alt"></i>
+                </button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="cart-footer-actions">
+            <a href="/products/" class="btn-outline-cart"><i class="fas fa-arrow-left me-2"></i>Tiếp tục mua</a>
+            <button class="btn-clear-cart" onclick="clearCart()"><i class="fas fa-trash me-2"></i>Xóa giỏ hàng</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDER SUMMARY -->
+      <div class="col-lg-4">
+        <div class="cart-summary">
+          <h5 class="summary-title">Tổng đơn hàng</h5>
+          <div class="summary-row">
+            <span>Tạm tính</span>
+            <span id="summary-subtotal">{{ total|vnd }} ₫</span>
+          </div>
+          <div class="summary-row">
+            <span>Phí giao hàng</span>
+            <span class="text-success">Miễn phí</span>
+          </div>
+          <hr class="summary-divider"/>
+          <div class="summary-row summary-total">
+            <span>Tổng cộng</span>
+            <span id="summary-total">{{ total|vnd }} ₫</span>
+          </div>
+          <a href="{% url 'cart:checkout' %}" class="btn-matcha w-100 text-center d-block mt-4">
+            <i class="fas fa-credit-card me-2"></i>Tiến hành đặt hàng
+          </a>
+          <a href="/menu/" class="btn-outline-cart w-100 text-center d-block mt-2">
+            <i class="fas fa-leaf me-2"></i>Xem thêm menu
+          </a>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <!-- EMPTY CART -->
+    <div class="empty-cart text-center py-5">
+      <div class="empty-cart-icon"><i class="fas fa-shopping-basket"></i></div>
+      <h3>Giỏ hàng trống</h3>
+      <p class="text-muted">Bạn chưa thêm sản phẩm nào vào giỏ hàng</p>
+      <div class="mt-4 d-flex gap-3 justify-content-center flex-wrap">
+        <a href="{% url 'menu:index' %}" class="btn-matcha"><i class="fas fa-mug-hot me-2"></i>Xem menu</a>
+        <a href="{% url 'product:index' %}" class="btn-outline-matcha"><i class="fas fa-box-open me-2"></i>Xem sản phẩm</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const CSRF = '{{ csrf_token }}';
+
+async function updateCart(key, qty) {
+  if (qty < 1) { removeFromCart(key); return; }
+  const res = await fetch('/cart/update/', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken': CSRF},
+    body: JSON.stringify({key, quantity: qty})
+  });
+  const data = await res.json();
+  if (data.success) {
+    document.getElementById('qty-' + key).textContent = qty;
+    document.getElementById('sub-' + key).textContent = data.item_subtotal|vnd + ' ₫';
+    document.getElementById('summary-subtotal').textContent = data.total|vnd + ' ₫';
+    document.getElementById('summary-total').textContent = data.total|vnd + ' ₫';
+    document.querySelectorAll('.cart-count-badge').forEach(el => el.textContent = data.count);
+    // update onclick attrs
+    const item = document.getElementById('item-' + key);
+    const btns = item.querySelectorAll('.qty-btn');
+    btns[0].setAttribute('onclick', `updateCart('${key}', ${qty} - 1)`);
+    btns[1].setAttribute('onclick', `updateCart('${key}', ${qty} + 1)`);
+  }
+}
+
+async function removeFromCart(key) {
+  const res = await fetch('/cart/remove/', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken': CSRF},
+    body: JSON.stringify({key})
+  });
+  const data = await res.json();
+  if (data.success) {
+    const el = document.getElementById('item-' + key);
+    el.style.opacity = '0'; el.style.transform = 'translateX(20px)';
+    setTimeout(() => {
+      el.remove();
+      document.getElementById('summary-subtotal').textContent = data.total.toLocaleString('vi-VN') + ' ₫';
+      document.getElementById('summary-total').textContent = data.total.toLocaleString('vi-VN') + ' ₫';
+      document.querySelectorAll('.cart-count-badge').forEach(el => el.textContent = data.count);
+      if (data.count === 0) location.reload();
+    }, 300);
+  }
+}
+
+async function clearCart() {
+  if (!confirm('Xóa toàn bộ giỏ hàng?')) return;
+  for (const key of [...document.querySelectorAll('.cart-item')].map(el => el.id.replace('item-',''))) {
+    await fetch('/cart/remove/', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','X-CSRFToken': CSRF},
+      body: JSON.stringify({key})
+    });
+  }
+  location.reload();
+}
+</script>
+{% endblock %}

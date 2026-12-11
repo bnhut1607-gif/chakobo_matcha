@@ -1,0 +1,55 @@
+{% extends 'main/base.html' %}
+{% load vnd_filters %}
+{% block title %}Menu – Cha Kobo{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Thực đơn</h1>
+    <p>Tinh hoa matcha trong từng ly trà</p>
+    <div class="breadcrumb-ck"><a href="/">Trang chủ</a><span>/</span>Menu</div>
+  </div>
+</section>
+
+<section class="menu-preview section-pad">
+  <div class="container">
+
+    <div class="dine-in-notice">
+      <i class="fas fa-store"></i>
+      <span>Cha Kobo chỉ phục vụ <strong>tại quán</strong> — chưa hỗ trợ đặt hàng online. Mời bạn ghé quán để thưởng thức trọn vẹn hương vị matcha!</span>
+    </div>
+
+    {% for cat in categories %}
+    <div class="cafe-menu-category mb-5">
+      <h3 class="cafe-menu-cat-title">{{ cat.name }}</h3>
+      <div class="cafe-menu-list">
+        {% for item in cat.items.all %}
+        <div class="cafe-menu-item {% if not item.available %}is-unavailable{% endif %}">
+          {% if item.image and item.image.name %}
+          <img class="cafe-menu-item-img" src="{{ item.image.url }}" alt="{{ item.name }}"/>
+          {% else %}
+          <div class="cafe-menu-item-img cafe-menu-item-img--placeholder"><i class="fas fa-leaf"></i></div>
+          {% endif %}
+          <div class="cafe-menu-item-info">
+            <div class="cafe-menu-item-top">
+              <span class="cafe-menu-item-name">{{ item.name }}</span>
+              <span class="cafe-menu-item-dots"></span>
+              <span class="cafe-menu-item-price">{{ item.price|vnd }} ₫</span>
+            </div>
+            {% if item.description %}
+            <p class="cafe-menu-item-desc">{{ item.description }}</p>
+            {% endif %}
+            {% if not item.available %}
+            <span class="badge bg-secondary mt-1">Tạm hết</span>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% empty %}
+    <p class="text-center text-muted">Menu đang cập nhật...</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

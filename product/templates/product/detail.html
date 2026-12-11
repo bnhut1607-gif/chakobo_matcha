@@ -1,0 +1,364 @@
+{% extends 'main/base.html' %}
+{% load vnd_filters %}
+{% load static %}
+{% block title %}{{ product.title }} – Cha Kobo{% endblock %}
+
+{% block extra_css %}
+<style>
+.detail-gallery { position: sticky; top: 100px; }
+.main-img-wrap { border-radius: 16px; overflow: hidden; background: var(--cream); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+.main-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.main-img-wrap img:hover { transform: scale(1.03); }
+.thumb-list { display: flex; gap: 10px; flex-wrap: wrap; }
+.thumb-item { width: 80px; height: 80px; border-radius: 10px; overflow: hidden; border: 2px solid transparent; cursor: pointer; transition: all .2s; flex-shrink: 0; }
+.thumb-item img { width: 100%; height: 100%; object-fit: cover; }
+.thumb-item.active, .thumb-item:hover { border-color: var(--green-matcha); }
+.no-img-big { width: 100%; aspect-ratio: 1; background: var(--cream); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 5rem; color: var(--green-light); }
+
+.product-detail-title { font-size: clamp(1.6rem,3vw,2.2rem); color: var(--green-dark); margin-bottom: 8px; }
+.product-detail-category { font-size: .8rem; letter-spacing: 2px; text-transform: uppercase; color: var(--green-matcha); font-weight: 600; margin-bottom: 12px; }
+.price-wrap { display: flex; align-items: center; gap: 14px; margin: 20px 0; }
+.price-main { font-size: 2rem; font-weight: 700; color: var(--green-matcha); font-family: 'Playfair Display',serif; }
+.price-old { font-size: 1.1rem; color: #aaa; text-decoration: line-through; }
+.discount-badge { background: #e74c3c; color: white; font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+.stock-badge { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; padding: 6px 14px; border-radius: 20px; font-weight: 500; margin-bottom: 16px; }
+.stock-badge.in { background: rgba(74,124,89,.1); color: var(--green-matcha); }
+.stock-badge.out { background: rgba(231,76,60,.1); color: #e74c3c; }
+
+.qty-wrap { display: flex; align-items: center; gap: 0; border: 1.5px solid var(--cream-dark); border-radius: 10px; overflow: hidden; width: fit-content; }
+.qty-wrap button { width: 44px; height: 44px; background: var(--cream); border: none; font-size: 1.2rem; cursor: pointer; color: var(--green-dark); transition: background .2s; }
+.qty-wrap button:hover { background: var(--cream-dark); }
+.qty-wrap input { width: 56px; height: 44px; border: none; border-left: 1.5px solid var(--cream-dark); border-right: 1.5px solid var(--cream-dark); text-align: center; font-size: 1rem; font-weight: 600; color: var(--green-dark); outline: none; }
+
+.btn-buy-now { background: var(--green-dark); color: white; border: none; padding: 14px 32px; border-radius: 8px; font-size: .95rem; font-weight: 600; cursor: pointer; transition: all .25s; }
+.btn-buy-now:hover { background: var(--green-matcha); transform: translateY(-2px); }
+.btn-add-cart-big { background: transparent; color: var(--green-dark); border: 2px solid var(--green-dark); padding: 12px 28px; border-radius: 8px; font-size: .95rem; font-weight: 600; cursor: pointer; transition: all .25s; }
+.btn-add-cart-big:hover { background: var(--green-dark); color: white; }
+
+.product-meta { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+.meta-item { display: flex; align-items: center; gap: 8px; background: var(--cream); border-radius: 8px; padding: 10px 16px; font-size: .85rem; }
+.meta-item i { color: var(--green-matcha); width: 16px; }
+.meta-label { color: var(--text-mid); }
+.meta-val { color: var(--green-dark); font-weight: 600; }
+
+.product-tabs { margin-top: 40px; }
+.tab-nav { display: flex; border-bottom: 2px solid var(--cream-dark); margin-bottom: 28px; gap: 0; }
+.tab-btn { background: none; border: none; padding: 14px 24px; font-size: .9rem; font-weight: 500; color: var(--text-mid); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all .2s; }
+.tab-btn.active { color: var(--green-dark); border-bottom-color: var(--green-matcha); font-weight: 600; }
+.tab-btn:hover { color: var(--green-dark); }
+.tab-content { display: none; line-height: 1.9; color: #444; font-size: .95rem; }
+.tab-content.active { display: block; }
+.tab-content h6 { color: var(--green-dark); font-weight: 600; margin-top: 20px; margin-bottom: 8px; }
+
+.benefit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 16px; margin-top: 24px; }
+.benefit-card { background: var(--cream); border-radius: 12px; padding: 20px; text-align: center; }
+.benefit-card i { font-size: 1.8rem; color: var(--green-matcha); margin-bottom: 10px; }
+.benefit-card p { font-size: .82rem; color: var(--text-mid); margin: 0; }
+.benefit-card strong { display: block; color: var(--green-dark); font-size: .9rem; margin-bottom: 4px; }
+
+.related-section { background: var(--cream); padding: 70px 0; }
+.related-card { background: white; border-radius: 12px; overflow: hidden; transition: all .3s; text-decoration: none; display: block; }
+.related-card:hover { transform: translateY(-5px); box-shadow: 0 12px 36px rgba(0,0,0,.1); }
+.related-card img { width: 100%; height: 200px; object-fit: cover; }
+.related-card-body { padding: 16px; }
+.related-card-title { font-family: 'Playfair Display',serif; color: var(--green-dark); font-size: .95rem; margin-bottom: 8px; }
+.related-card-price { color: var(--green-matcha); font-weight: 700; }
+
+.share-wrap { display: flex; align-items: center; gap: 10px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--cream-dark); }
+.share-wrap span { font-size: .85rem; color: var(--text-mid); }
+.share-btn { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: .85rem; transition: all .2s; }
+.share-fb { background: #1877f2; color: white; }
+.share-ig { background: linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); color: white; }
+.share-copy { background: var(--cream-dark); color: var(--green-dark); cursor: pointer; border: none; }
+.share-btn:hover { transform: scale(1.1); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- BREADCRUMB -->
+<div style="background:var(--green-dark);padding:80px 0 20px">
+  <div class="container">
+    <div class="breadcrumb-ck">
+      <a href="/">Trang chủ</a><span>/</span>
+      <a href="/products/">Sản phẩm</a><span>/</span>
+      {% if product.category %}<a href="/products/?category={{ product.category.id }}">{{ product.category.name }}</a><span>/</span>{% endif %}
+      {{ product.title }}
+    </div>
+  </div>
+</div>
+
+<!-- MAIN DETAIL -->
+<section style="background:white;padding:50px 0">
+  <div class="container">
+    <div class="row g-5">
+
+      <!-- LEFT: GALLERY -->
+      <div class="col-lg-5">
+        <div class="detail-gallery">
+          {% with imgs=product.get_images %}
+          {% if imgs %}
+            <div class="main-img-wrap">
+              <img src="{{ imgs.0.url }}" alt="{{ product.title }}" id="mainImg"/>
+            </div>
+            {% if imgs|length > 1 %}
+            <div class="thumb-list">
+              {% for img in imgs %}
+              <div class="thumb-item {% if forloop.first %}active{% endif %}" onclick="switchImg('{{ img.url }}', this)">
+                <img src="{{ img.url }}" alt=""/>
+              </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+          {% else %}
+            <div class="no-img-big"><i class="fas fa-box-open"></i></div>
+          {% endif %}
+          {% endwith %}
+        </div>
+      </div>
+
+      <!-- RIGHT: INFO -->
+      <div class="col-lg-7">
+        {% if product.category %}
+        <p class="product-detail-category">{{ product.category.name }}</p>
+        {% endif %}
+
+        <h1 class="product-detail-title">{{ product.title }}</h1>
+
+        <!-- Stock -->
+        {% if product.available %}
+        <span class="stock-badge in"><i class="fas fa-check-circle"></i> Còn hàng</span>
+        {% else %}
+        <span class="stock-badge out"><i class="fas fa-times-circle"></i> Hết hàng</span>
+        {% endif %}
+
+        <!-- Price -->
+        <div class="price-wrap">
+          <span class="price-main">{{ product.price|vnd }} ₫</span>
+          {% if product.price_original %}
+          <span class="price-old">{{ product.price_original|vnd }} ₫</span>
+          {% with disc=product.get_discount_percent %}
+          {% if disc %}<span class="discount-badge">-{{ disc }}%</span>{% endif %}
+          {% endwith %}
+          {% endif %}
+        </div>
+
+        <!-- Short description -->
+        {% if product.description %}
+        <p style="color:var(--text-mid);line-height:1.8;margin-bottom:20px">{{ product.description }}</p>
+        {% endif %}
+
+        <!-- Meta info -->
+        <div class="product-meta">
+          {% if product.weight %}
+          <div class="meta-item">
+            <i class="fas fa-weight-hanging"></i>
+            <span class="meta-label">Quy cách:</span>
+            <span class="meta-val">{{ product.weight }}</span>
+          </div>
+          {% endif %}
+          {% if product.origin %}
+          <div class="meta-item">
+            <i class="fas fa-globe-asia"></i>
+            <span class="meta-label">Xuất xứ:</span>
+            <span class="meta-val">{{ product.origin }}</span>
+          </div>
+          {% endif %}
+          {% if product.category %}
+          <div class="meta-item">
+            <i class="fas fa-tag"></i>
+            <span class="meta-label">Loại:</span>
+            <span class="meta-val">{{ product.category.name }}</span>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Quantity + Add to Cart -->
+        {% if product.available %}
+        <div class="d-flex align-items-center gap-3 flex-wrap mb-3">
+          <div class="qty-wrap">
+            <button onclick="changeQty(-1)">−</button>
+            <input type="number" id="qtyInput" value="1" min="1" max="99"/>
+            <button onclick="changeQty(1)">+</button>
+          </div>
+          <button class="btn-add-cart-big" onclick="addToCartWithQty({{ product.id }}, 'product')">
+            <i class="fas fa-shopping-basket me-2"></i>Thêm vào giỏ
+          </button>
+        </div>
+        <button class="btn-buy-now w-100" onclick="buyNow({{ product.id }})">
+          <i class="fas fa-bolt me-2"></i>Mua ngay
+        </button>
+        {% endif %}
+
+        <!-- Benefits -->
+        <div class="benefit-grid mt-4">
+          <div class="benefit-card">
+            <i class="fas fa-shipping-fast"></i>
+            <strong>Giao hàng nhanh</strong>
+            <p>Toàn quốc trong 2-3 ngày</p>
+          </div>
+          <div class="benefit-card">
+            <i class="fas fa-undo"></i>
+            <strong>Đổi trả dễ dàng</strong>
+            <p>7 ngày nếu lỗi sản phẩm</p>
+          </div>
+          <div class="benefit-card">
+            <i class="fas fa-leaf"></i>
+            <strong>100% Nguyên chất</strong>
+            <p>Không phẩm màu, không chất bảo quản</p>
+          </div>
+          <div class="benefit-card">
+            <i class="fas fa-award"></i>
+            <strong>Chứng nhận</strong>
+            <p>Nhập khẩu chính hãng từ Nhật Bản</p>
+          </div>
+        </div>
+
+        <!-- Share -->
+        <div class="share-wrap">
+          <span>Chia sẻ:</span>
+          <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" target="_blank" class="share-btn share-fb"><i class="fab fa-facebook-f"></i></a>
+          <a href="https://www.instagram.com/" target="_blank" class="share-btn share-ig"><i class="fab fa-instagram"></i></a>
+          <button class="share-btn share-copy" onclick="copyLink()" title="Sao chép link"><i class="fas fa-link"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS: MÔ TẢ CHI TIẾT -->
+    <div class="product-tabs mt-5">
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('desc', this)">Mô tả chi tiết</button>
+        {% if product.usage %}<button class="tab-btn" onclick="switchTab('usage', this)">Hướng dẫn sử dụng</button>{% endif %}
+        {% if product.ingredients %}<button class="tab-btn" onclick="switchTab('ingr', this)">Thành phần</button>{% endif %}
+        <button class="tab-btn" onclick="switchTab('ship', this)">Vận chuyển & Đổi trả</button>
+      </div>
+
+      <div id="tab-desc" class="tab-content active">
+        {% if product.detail %}
+          {{ product.detail|linebreaks }}
+        {% elif product.description %}
+          <p>{{ product.description }}</p>
+        {% else %}
+          <p class="text-muted">Chưa có mô tả chi tiết.</p>
+        {% endif %}
+      </div>
+
+      {% if product.usage %}
+      <div id="tab-usage" class="tab-content">
+        {{ product.usage|linebreaks }}
+      </div>
+      {% endif %}
+
+      {% if product.ingredients %}
+      <div id="tab-ingr" class="tab-content">
+        {{ product.ingredients|linebreaks }}
+      </div>
+      {% endif %}
+
+      <div id="tab-ship" class="tab-content">
+        <h6><i class="fas fa-shipping-fast me-2 text-success"></i>Vận chuyển</h6>
+        <p>Chúng tôi giao hàng toàn quốc trong vòng 2-3 ngày làm việc. Đơn hàng từ 500.000 ₫ được miễn phí vận chuyển.</p>
+        <h6><i class="fas fa-undo me-2 text-success"></i>Đổi trả</h6>
+        <p>Chúng tôi chấp nhận đổi trả trong vòng 7 ngày nếu sản phẩm bị lỗi hoặc không đúng mô tả. Sản phẩm phải còn nguyên bao bì và chưa qua sử dụng.</p>
+        <h6><i class="fas fa-phone me-2 text-success"></i>Hỗ trợ</h6>
+        <p>Liên hệ <strong>hello@chakobotea.com</strong> hoặc gọi hotline để được hỗ trợ nhanh nhất.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RELATED PRODUCTS -->
+{% if related %}
+<section class="related-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <p class="section-label">Gợi ý cho bạn</p>
+      <h2 class="section-title">Sản phẩm liên quan</h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="row g-4">
+      {% for p in related %}
+      <div class="col-lg-3 col-md-6">
+        <a href="/products/{{ p.slug }}/" class="related-card">
+          {% if p.image and p.image.name %}
+          <img src="{{ p.image.url }}" alt="{{ p.title }}"/>
+          {% else %}
+          <div style="height:200px;background:var(--cream);display:flex;align-items:center;justify-content:center;color:var(--green-light);font-size:2.5rem"><i class="fas fa-box-open"></i></div>
+          {% endif %}
+          <div class="related-card-body">
+            <p class="related-card-title">{{ p.title }}</p>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="related-card-price">{{ p.price|floatformat:0 }} ₫</span>
+              {% if p.get_discount_percent %}<span class="discount-badge">-{{ p.get_discount_percent }}%</span>{% endif %}
+            </div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Switch main image
+function switchImg(url, thumb) {
+  document.getElementById('mainImg').src = url;
+  document.querySelectorAll('.thumb-item').forEach(t => t.classList.remove('active'));
+  thumb.classList.add('active');
+}
+
+// Quantity control
+function changeQty(delta) {
+  const input = document.getElementById('qtyInput');
+  const val = Math.max(1, Math.min(99, parseInt(input.value) + delta));
+  input.value = val;
+}
+
+// Add to cart with custom qty
+async function addToCartWithQty(id, type) {
+  const qty = parseInt(document.getElementById('qtyInput').value) || 1;
+  const CSRF = document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '';
+  const res = await fetch('/cart/add/', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken': CSRF},
+    body: JSON.stringify({id, type, quantity: qty})
+  });
+  const data = await res.json();
+  if (data.success) {
+    document.querySelectorAll('#nav-cart-count, .cart-count-badge').forEach(el => el.textContent = data.count);
+    showToast(`Đã thêm ${qty} sản phẩm vào giỏ hàng!`);
+  }
+}
+
+// Buy now = add to cart + redirect
+async function buyNow(id) {
+  const qty = parseInt(document.getElementById('qtyInput').value) || 1;
+  const CSRF = document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '';
+  await fetch('/cart/add/', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json','X-CSRFToken': CSRF},
+    body: JSON.stringify({id, type: 'product', quantity: qty})
+  });
+  window.location.href = '/cart/checkout/';
+}
+
+// Tab switch
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// Copy link
+function copyLink() {
+  navigator.clipboard.writeText(window.location.href).then(() => {
+    showToast('Đã sao chép link sản phẩm!');
+  });
+}
+</script>
+{% endblock %}

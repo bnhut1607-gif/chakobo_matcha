@@ -1,0 +1,117 @@
+{% extends 'main/base.html' %}
+{% load vnd_filters %}
+{% block title %}Thanh toán – Cha Kobo{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Thanh toán</h1>
+    <p>Điền thông tin để hoàn tất đơn hàng</p>
+    <div class="breadcrumb-ck"><a href="/">Trang chủ</a><span>/</span><a href="/cart/">Giỏ hàng</a><span>/</span>Thanh toán</div>
+  </div>
+</section>
+
+<section class="section-pad" style="background:var(--cream)">
+  <div class="container">
+    <div class="row g-4">
+      <!-- FORM -->
+      <div class="col-lg-7">
+        <div class="cart-box">
+          <div class="cart-header"><h5 class="mb-0">Thông tin đặt hàng</h5></div>
+          <div class="p-4">
+            <form method="post">
+              {% csrf_token %}
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">Họ và tên *</label>
+                  <input type="text" name="name" value="{{ initial.name }}" class="form-control form-control-ck" required/>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">Số điện thoại *</label>
+                  <input type="text" name="phone" value="{{ initial.phone }}" class="form-control form-control-ck" required/>
+                </div>
+                <div class="col-12">
+                  <label class="form-label small fw-semibold">Email *</label>
+                  <input type="email" name="email" value="{{ initial.email }}" class="form-control form-control-ck" required/>
+                </div>
+                <div class="col-12">
+                  <label class="form-label small fw-semibold">Địa chỉ giao hàng</label>
+                  <input type="text" name="address" value="{{ initial.address }}" class="form-control form-control-ck" placeholder="Số nhà, đường, phường, quận, TP"/>
+                </div>
+                <div class="col-12">
+                  <label class="form-label small fw-semibold">Ghi chú</label>
+                  <textarea name="note" rows="3" class="form-control form-control-ck" placeholder="Ghi chú thêm cho đơn hàng..."></textarea>
+                </div>
+              </div>
+
+              <!-- PAYMENT METHOD -->
+              <div class="mt-4">
+                <h6 class="fw-semibold mb-3">Phương thức thanh toán</h6>
+                <div class="payment-methods">
+                  <label class="payment-option">
+                    <input type="radio" name="payment" value="cod" checked/>
+                    <span class="payment-label">
+                      <i class="fas fa-money-bill-wave"></i>
+                      Thanh toán khi nhận hàng (COD)
+                    </span>
+                  </label>
+                  <label class="payment-option">
+                    <input type="radio" name="payment" value="bank"/>
+                    <span class="payment-label">
+                      <i class="fas fa-university"></i>
+                      Chuyển khoản ngân hàng
+                    </span>
+                  </label>
+                  <label class="payment-option">
+                    <input type="radio" name="payment" value="momo"/>
+                    <span class="payment-label">
+                      <i class="fas fa-mobile-alt"></i>
+                      Ví MoMo / ZaloPay
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-matcha w-100 mt-4" style="font-size:1rem;padding:16px">
+                <i class="fas fa-check-circle me-2"></i>Xác nhận đặt hàng
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDER SUMMARY -->
+      <div class="col-lg-5">
+        <div class="cart-summary">
+          <h5 class="summary-title">Đơn hàng của bạn</h5>
+          {% for item in cart_items %}
+          <div class="checkout-item">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <p class="checkout-item-name">{{ item.name }}</p>
+                <p class="checkout-item-qty">x{{ item.quantity }} × {{ item.price|vnd }} ₫</p>
+              </div>
+              <span class="checkout-item-sub">{{ item.subtotal|vnd }} ₫</span>
+            </div>
+          </div>
+          {% endfor %}
+          <hr class="summary-divider"/>
+          <div class="summary-row">
+            <span>Tạm tính</span>
+            <span>{{ total|vnd }} ₫</span>
+          </div>
+          <div class="summary-row">
+            <span>Phí giao hàng</span>
+            <span class="text-success fw-semibold">Miễn phí</span>
+          </div>
+          <hr class="summary-divider"/>
+          <div class="summary-row summary-total">
+            <span>Tổng cộng</span>
+            <span>{{ total|vnd }} ₫</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

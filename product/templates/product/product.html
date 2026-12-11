@@ -1,0 +1,73 @@
+{% extends 'main/base.html' %}
+{% load vnd_filters %}
+{% block title %}Sản phẩm – Cha Kobo{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <h1>Sản phẩm</h1>
+    <p>Matcha premium và các sản phẩm từ trà</p>
+    <div class="breadcrumb-ck"><a href="/">Trang chủ</a><span>/</span>Sản phẩm</div>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="container">
+    {% if categories %}
+    <div class="d-flex flex-wrap gap-2 mb-5 justify-content-center">
+      <a href="?" class="btn btn-sm {% if not selected_category %}btn-success{% else %}btn-outline-secondary{% endif %} rounded-pill px-4">Tất cả</a>
+      {% for cat in categories %}
+      <a href="?category={{ cat.id }}" class="btn btn-sm {% if selected_category == cat.id|stringformat:'s' %}btn-success{% else %}btn-outline-secondary{% endif %} rounded-pill px-4">{{ cat.name }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row g-4">
+      {% for p in products %}
+      <div class="col-lg-4 col-md-6">
+        <div class="product-card h-100">
+          <!-- Click ảnh/tên → đến trang chi tiết -->
+          <a href="/products/{{ p.slug }}/" class="text-decoration-none">
+            {% if p.image and p.image.name %}
+            <img src="{{ p.image.url }}" alt="{{ p.title }}"/>
+            {% else %}
+            <div class="no-img-placeholder"><i class="fas fa-box-open"></i></div>
+            {% endif %}
+          </a>
+          <div class="product-card-body">
+            {% if p.is_featured %}<span class="badge-featured mb-2 d-inline-block">Nổi bật</span>{% endif %}
+            <a href="/products/{{ p.slug }}/" class="text-decoration-none">
+              <h5 class="product-card-title">{{ p.title }}</h5>
+            </a>
+            <p class="product-card-desc">{{ p.description|truncatechars:90 }}</p>
+            <div class="d-flex justify-content-between align-items-center mt-3">
+              <div>
+                <span class="product-price">{{ p.price|vnd }} ₫</span>
+                {% if p.price_original %}
+                <span class="text-muted text-decoration-line-through ms-2" style="font-size:.8rem">{{ p.price_original|vnd }} ₫</span>
+                {% endif %}
+              </div>
+              {% if p.available %}
+              <button class="btn-add-cart" onclick="addToCart({{ p.id }}, 'product', this)">
+                <i class="fas fa-plus"></i> Thêm
+              </button>
+              {% else %}
+              <span class="badge bg-secondary">Hết hàng</span>
+              {% endif %}
+            </div>
+            <a href="/products/{{ p.slug }}/" class="d-block text-center mt-2" style="font-size:.82rem;color:var(--green-matcha);text-decoration:none;">
+              Xem chi tiết <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center py-5 text-muted">
+        <i class="fas fa-box-open fa-3x mb-3 d-block" style="color:var(--cream-dark)"></i>
+        Chưa có sản phẩm nào.
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

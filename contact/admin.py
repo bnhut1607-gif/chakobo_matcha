@@ -1,0 +1,6 @@
+from django.contrib import admin
+from .models import ContactMessage
+@admin.register(ContactMessage)
+class ContactAdmin(admin.ModelAdmin):
+    list_display = ['name', 'email', 'subject', 'created_at', 'is_read']
+    list_filter = ['is_read']
